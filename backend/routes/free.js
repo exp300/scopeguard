@@ -50,7 +50,7 @@ router.post('/check', async (req, res) => {
 
   try {
     const model = genAI.getGenerativeModel({
-      model: 'gemini-2.5-flash-lite',
+      model: 'gemini-3.8-flash',
       systemInstruction:
         'You are a contract compliance expert specializing in freelance agreements. ' +
         'Analyze whether a client\'s request falls within the scope of the provided contract. ' +
@@ -109,7 +109,7 @@ router.post('/change-order', async (req, res) => {
 
   try {
     const model = genAI.getGenerativeModel({
-      model: 'gemini-2.5-flash-lite',
+      model: 'gemini-3.8-flash',
       systemInstruction:
         'You are a freelance business expert. Generate professional change order documents. ' +
         'Always respond with valid JSON only — no markdown fences, no extra text.',

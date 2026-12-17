@@ -154,7 +154,7 @@ Output only the HTML article content, starting with <h1> and ending with the las
 
   console.log(`  Calling Gemini for: "${articleDef.title}" …`);
 
-  const model = genAI.getGenerativeModel({ model: 'gemini-2.5-flash-lite' });
+  const model = genAI.getGenerativeModel({ model: 'gemini-3.8-flash' });
   const result = await model.generateContent(prompt);
   const content = result.response.text() ?? '';
   return content.trim();

@@ -47,7 +47,7 @@ router.post('/', authMiddleware, async (req, res) => {
     let result;
     try {
       const model = genAI.getGenerativeModel({
-        model: 'gemini-2.5-flash-lite',
+        model: 'gemini-3.8-flash',
         systemInstruction:
           'You are a contract compliance expert specializing in freelance agreements. ' +
           'Analyze whether a client\'s request falls within the scope of the provided contract. ' +
