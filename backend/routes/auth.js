@@ -12,7 +12,6 @@ const EMAIL_FROM = process.env.EMAIL_FROM || 'onboarding@resend.dev';
 const router = express.Router();
 
 const JWT_SECRET = process.env.JWT_SECRET || 'temporary-hardcoded-secret-for-railway-debug';
-console.log('[auth] JWT_SECRET present:', !!process.env.JWT_SECRET, 'length:', process.env.JWT_SECRET?.length);
 console.log('[auth] JWT_SECRET source:', process.env.JWT_SECRET ? 'from env' : 'using fallback');
 
 // POST /api/auth/register
@@ -196,7 +195,7 @@ router.post('/forgot-password', async (req, res) => {
 router.post('/reset-password', async (req, res) => {
   console.log('[auth] reset-password hit — body keys:', Object.keys(req.body));
   const { token, password } = req.body;
-  console.log('[auth] reset-password — token received:', token ? `${token.slice(0, 12)}… (${token.length} chars)` : 'MISSING');
+  console.log('[auth] reset-password — token received:', token ? 'present' : 'MISSING');
 
   if (!token || !password) {
     console.warn('[auth] reset-password — missing token or password');

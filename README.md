@@ -2,9 +2,9 @@
 
 **AI-powered scope creep detector for freelancers.**
 
-Upload your contract → paste a client message → Claude instantly tells you if the request is IN scope, OUT of scope, or AMBIGUOUS — with the exact contract clause cited and a ready-to-send professional reply.
+Upload your contract → paste a client message → AI instantly tells you if the request is IN scope, OUT of scope, or AMBIGUOUS — with the exact contract clause cited and a ready-to-send professional reply.
 
-🔗 **Live demo:** https://scopeguard-production-a7ef.up.railway.app/
+🔗 **Live demo:** https://scopeguard-zb0t.onrender.com/
 
 ---
 
@@ -20,11 +20,13 @@ As a freelancer, I got burned by scope creep more than once. A client would send
 |---|---|
 | Frontend | React 18, Tailwind CSS, Vite |
 | Backend | Node.js, Express |
-| AI | Anthropic Claude (`claude-sonnet-4-20250514`) |
-| Database | SQLite (better-sqlite3) |
+| AI | Google Gemini (`gemini-3.8-flash`) |
+| Database | PostgreSQL (`pg`) |
 | Auth | JWT (email/password) |
-| Payments | Stripe Subscriptions |
+| Payments | Paddle integration (optional, off until keys are set) |
+| Email | Resend (password reset) |
 | PDF parsing | pdf-parse |
+| Hosting | Docker, Render |
 
 ---
 
@@ -59,12 +61,15 @@ cp backend/.env.example backend/.env
 # Edit backend/.env with your API keys
 ```
 
-Required keys:
-- `ANTHROPIC_API_KEY` — get from [console.anthropic.com](https://console.anthropic.com)
-- `STRIPE_SECRET_KEY` — from [Stripe Dashboard](https://dashboard.stripe.com/apikeys)
-- `STRIPE_PRO_PRICE_ID` — create a $19/month recurring price in Stripe → Products
-- `STRIPE_WEBHOOK_SECRET` — see Stripe Webhooks section below
-- `JWT_SECRET` — any random string (32+ chars)
+Required:
+- `DATABASE_URL`: PostgreSQL connection string (tables are created on startup)
+- `GEMINI_API_KEY`: from [Google AI Studio](https://aistudio.google.com/app/apikey)
+- `JWT_SECRET`: any random string (32+ chars)
+- `ENCRYPTION_KEY`: any random string; contract text is encrypted with AES-256-GCM when it is set
+
+Optional:
+- `RESEND_API_KEY`, `EMAIL_FROM`: password reset emails
+- `PADDLE_API_KEY`, `PADDLE_WEBHOOK_SECRET`, `PADDLE_PRO_PRICE_ID`: Pro plan billing
 
 ### 3. Run development servers
 
@@ -82,16 +87,18 @@ npm run dev
 # → http://localhost:5173
 ```
 
-### 4. Stripe Webhooks (local testing)
-
-Install the [Stripe CLI](https://stripe.com/docs/stripe-cli) and run:
-
-```bash
-stripe listen --forward-to localhost:3001/api/billing/webhook
-```
-
-Copy the `whsec_...` secret it prints into your `.env` as `STRIPE_WEBHOOK_SECRET`.
-
 ---
 
 ## Project Structure
+
+```
+backend/
+  server.js      Express app, also serves the built frontend in production
+  routes/        auth, contracts, analysis, billing, feedback, free tools
+  middleware/    JWT auth
+  db/            PostgreSQL schema and connection
+  utils/         contract text encryption, Telegram notifications
+frontend/        React app (Vite, Tailwind)
+scripts/         blog content tooling
+Dockerfile       production build
+```
