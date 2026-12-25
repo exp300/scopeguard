@@ -55,7 +55,9 @@ router.post('/', authMiddleware, async (req, res) => {
           'Always respond with valid JSON only — no markdown fences, no extra text.',
         generationConfig: {
           responseMimeType: 'application/json',
-          maxOutputTokens: 1024,
+          // The limit includes the model's thinking tokens, so keep it well above the JSON size.
+          maxOutputTokens: 8192,
+          thinkingConfig: { thinkingLevel: 'low' },
         },
       });
 

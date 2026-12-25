@@ -56,7 +56,7 @@ router.post('/check', async (req, res) => {
         'Analyze whether a client\'s request falls within the scope of the provided contract. ' +
         'Be precise, cite exact clauses word-for-word, and protect the freelancer\'s interests. ' +
         'Always respond with valid JSON only — no markdown fences, no extra text.',
-      generationConfig: { responseMimeType: 'application/json', maxOutputTokens: 1024 },
+      generationConfig: { responseMimeType: 'application/json', maxOutputTokens: 8192, thinkingConfig: { thinkingLevel: 'low' } },
     });
 
     const prompt =
@@ -113,7 +113,7 @@ router.post('/change-order', async (req, res) => {
       systemInstruction:
         'You are a freelance business expert. Generate professional change order documents. ' +
         'Always respond with valid JSON only — no markdown fences, no extra text.',
-      generationConfig: { responseMimeType: 'application/json', maxOutputTokens: 1500 },
+      generationConfig: { responseMimeType: 'application/json', maxOutputTokens: 8192, thinkingConfig: { thinkingLevel: 'low' } },
     });
 
     const prompt =
