@@ -2,7 +2,7 @@ const express = require('express');
 const { query } = require('../db/database');
 const authMiddleware = require('../middleware/auth');
 const { decrypt } = require('../utils/encryption');
-const { generateJson, validateVerdict } = require('../utils/gemini');
+const { generateJson, validateVerdict, SCOPE_INSTRUCTION } = require('../utils/gemini');
 
 const router = express.Router();
 
@@ -45,12 +45,6 @@ router.post('/', authMiddleware, async (req, res) => {
     // Run Gemini analysis
     let result;
     try {
-      const systemInstruction =
-        'You are a contract compliance expert specializing in freelance agreements. ' +
-        'Analyze whether a client\'s request falls within the scope of the provided contract. ' +
-        'Be precise, cite exact clauses word-for-word, and protect the freelancer\'s interests. ' +
-        'Always respond with valid JSON only — no markdown fences, no extra text.';
-
       const prompt =
         `CONTRACT:\n${contractText}\n\n` +
         `CLIENT REQUEST:\n${client_message.trim()}\n\n` +
@@ -63,7 +57,7 @@ router.post('/', authMiddleware, async (req, res) => {
         `  "suggested_reply": "<professional, firm but polite message the freelancer can send directly to the client>"\n` +
         `}`;
 
-      result = await generateJson({ systemInstruction, prompt, validate: validateVerdict });
+      result = await generateJson({ systemInstruction: SCOPE_INSTRUCTION, prompt, validate: validateVerdict });
     } catch (err) {
       console.error('Gemini API / parse error:', err);
       return res.status(502).json({ error: 'AI analysis failed. Please try again.' });

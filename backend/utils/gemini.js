@@ -29,10 +29,21 @@ async function generateJson({ systemInstruction, prompt, validate = () => {} }) 
   throw lastError;
 }
 
+const SCOPE_INSTRUCTION =
+  'You are a contract compliance expert specializing in freelance agreements. ' +
+  'Analyze whether a client\'s request falls within the scope of the provided contract. ' +
+  'Be precise, cite exact clauses word-for-word, and protect the freelancer\'s interests. ' +
+  'Choose IN_SCOPE only when the contract clearly covers the request. ' +
+  'Choose OUT_SCOPE when the contract clearly excludes it or it is clearly new work. ' +
+  'Choose AMBIGUOUS when the clause that applies is vague (for example "reasonable" or "minor") ' +
+  'and a fair reader could decide either way: do not guess, explain both readings, ' +
+  'and in the reply suggest what to agree on with the client. ' +
+  'Always respond with valid JSON only — no markdown fences, no extra text.';
+
 function validateVerdict(result) {
   if (!['IN_SCOPE', 'OUT_SCOPE', 'AMBIGUOUS'].includes(result.verdict)) {
     throw new Error('Invalid verdict value from AI');
   }
 }
 
-module.exports = { generateJson, validateVerdict };
+module.exports = { generateJson, validateVerdict, SCOPE_INSTRUCTION };

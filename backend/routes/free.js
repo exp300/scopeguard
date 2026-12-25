@@ -1,5 +1,5 @@
 const express = require('express');
-const { generateJson, validateVerdict } = require('../utils/gemini');
+const { generateJson, validateVerdict, SCOPE_INSTRUCTION } = require('../utils/gemini');
 
 const router = express.Router();
 
@@ -48,12 +48,6 @@ router.post('/check', async (req, res) => {
   const clientRequest = client_request.trim().slice(0, 2000);
 
   try {
-    const systemInstruction =
-      'You are a contract compliance expert specializing in freelance agreements. ' +
-      'Analyze whether a client\'s request falls within the scope of the provided contract. ' +
-      'Be precise, cite exact clauses word-for-word, and protect the freelancer\'s interests. ' +
-      'Always respond with valid JSON only — no markdown fences, no extra text.';
-
     const prompt =
       `CONTRACT:\n${contractText}\n\n` +
       `CLIENT REQUEST:\n${clientRequest}\n\n` +
@@ -66,7 +60,7 @@ router.post('/check', async (req, res) => {
       `  "suggested_reply": "<professional, firm but polite message the freelancer can send directly to the client>"\n` +
       `}`;
 
-    const result = await generateJson({ systemInstruction, prompt, validate: validateVerdict });
+    const result = await generateJson({ systemInstruction: SCOPE_INSTRUCTION, prompt, validate: validateVerdict });
 
     res.json({ result });
   } catch (err) {
