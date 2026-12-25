@@ -32,6 +32,16 @@ async function initDb() {
   const schema = fs.readFileSync(SCHEMA_PATH, 'utf8');
   await pool.query(schema);
   console.log('[DB] Schema applied — tables ready');
+
+  // Accounts listed in PRO_EMAILS (comma-separated) get the Pro plan without billing.
+  const proEmails = (process.env.PRO_EMAILS || '')
+    .split(',').map((e) => e.trim().toLowerCase()).filter(Boolean);
+  if (proEmails.length) {
+    const { rowCount } = await pool.query(
+      "UPDATE users SET plan = 'pro' WHERE email = ANY($1)", [proEmails]
+    );
+    console.log(`[DB] PRO_EMAILS: ${rowCount} of ${proEmails.length} accounts found and set to Pro`);
+  }
 }
 
 module.exports = { query, initDb };
