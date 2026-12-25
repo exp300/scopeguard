@@ -1,8 +1,7 @@
 const express = require('express');
-const { GoogleGenerativeAI } = require('@google/generative-ai');
+const { generateJson, validateVerdict } = require('../utils/gemini');
 
 const router = express.Router();
-const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
 
 // Shared in-memory rate limit store
 // Key: "check:<ip>" or "co:<ip>", value: { count, resetAt }
@@ -49,15 +48,11 @@ router.post('/check', async (req, res) => {
   const clientRequest = client_request.trim().slice(0, 2000);
 
   try {
-    const model = genAI.getGenerativeModel({
-      model: 'gemini-3.8-flash',
-      systemInstruction:
-        'You are a contract compliance expert specializing in freelance agreements. ' +
-        'Analyze whether a client\'s request falls within the scope of the provided contract. ' +
-        'Be precise, cite exact clauses word-for-word, and protect the freelancer\'s interests. ' +
-        'Always respond with valid JSON only — no markdown fences, no extra text.',
-      generationConfig: { responseMimeType: 'application/json', maxOutputTokens: 8192, thinkingConfig: { thinkingLevel: 'low' } },
-    });
+    const systemInstruction =
+      'You are a contract compliance expert specializing in freelance agreements. ' +
+      'Analyze whether a client\'s request falls within the scope of the provided contract. ' +
+      'Be precise, cite exact clauses word-for-word, and protect the freelancer\'s interests. ' +
+      'Always respond with valid JSON only — no markdown fences, no extra text.';
 
     const prompt =
       `CONTRACT:\n${contractText}\n\n` +
@@ -71,12 +66,7 @@ router.post('/check', async (req, res) => {
       `  "suggested_reply": "<professional, firm but polite message the freelancer can send directly to the client>"\n` +
       `}`;
 
-    const response = await model.generateContent(prompt);
-    const result = JSON.parse(response.response.text().trim());
-
-    if (!['IN_SCOPE', 'OUT_SCOPE', 'AMBIGUOUS'].includes(result.verdict)) {
-      throw new Error('Invalid verdict');
-    }
+    const result = await generateJson({ systemInstruction, prompt, validate: validateVerdict });
 
     res.json({ result });
   } catch (err) {
@@ -108,13 +98,9 @@ router.post('/change-order', async (req, res) => {
   const totalCost = rate && hours ? (rate * hours).toFixed(2) : null;
 
   try {
-    const model = genAI.getGenerativeModel({
-      model: 'gemini-3.8-flash',
-      systemInstruction:
-        'You are a freelance business expert. Generate professional change order documents. ' +
-        'Always respond with valid JSON only — no markdown fences, no extra text.',
-      generationConfig: { responseMimeType: 'application/json', maxOutputTokens: 8192, thinkingConfig: { thinkingLevel: 'low' } },
-    });
+    const systemInstruction =
+      'You are a freelance business expert. Generate professional change order documents. ' +
+      'Always respond with valid JSON only — no markdown fences, no extra text.';
 
     const prompt =
       `Generate a professional change order document for a freelance project.\n\n` +
@@ -131,8 +117,7 @@ router.post('/change-order', async (req, res) => {
       `  "document": "<the full change order document as plain text, with clear sections: header, description of change, cost breakdown, approval section>"\n` +
       `}`;
 
-    const response = await model.generateContent(prompt);
-    const result = JSON.parse(response.response.text().trim());
+    const result = await generateJson({ systemInstruction, prompt });
 
     res.json({ result });
   } catch (err) {

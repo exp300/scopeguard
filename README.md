@@ -20,7 +20,7 @@ As a freelancer, I got burned by scope creep more than once. A client would send
 |---|---|
 | Frontend | React 18, Tailwind CSS, Vite |
 | Backend | Node.js, Express |
-| AI | Google Gemini (`gemini-3.8-flash`) |
+| AI | Google Gemini (`gemini-3.5-flash-lite`, with a fallback model) |
 | Database | PostgreSQL (`pg`) |
 | Auth | JWT (email/password) |
 | Payments | Paddle integration (optional, off until keys are set) |

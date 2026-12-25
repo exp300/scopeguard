@@ -1,11 +1,10 @@
 const express = require('express');
-const { GoogleGenerativeAI } = require('@google/generative-ai');
 const { query } = require('../db/database');
 const authMiddleware = require('../middleware/auth');
 const { decrypt } = require('../utils/encryption');
+const { generateJson, validateVerdict } = require('../utils/gemini');
 
 const router = express.Router();
-const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
 
 const FREE_TIER_LIMIT = 5;
 
@@ -46,20 +45,11 @@ router.post('/', authMiddleware, async (req, res) => {
     // Run Gemini analysis
     let result;
     try {
-      const model = genAI.getGenerativeModel({
-        model: 'gemini-3.8-flash',
-        systemInstruction:
-          'You are a contract compliance expert specializing in freelance agreements. ' +
-          'Analyze whether a client\'s request falls within the scope of the provided contract. ' +
-          'Be precise, cite exact clauses word-for-word, and protect the freelancer\'s interests. ' +
-          'Always respond with valid JSON only — no markdown fences, no extra text.',
-        generationConfig: {
-          responseMimeType: 'application/json',
-          // The limit includes the model's thinking tokens, so keep it well above the JSON size.
-          maxOutputTokens: 8192,
-          thinkingConfig: { thinkingLevel: 'low' },
-        },
-      });
+      const systemInstruction =
+        'You are a contract compliance expert specializing in freelance agreements. ' +
+        'Analyze whether a client\'s request falls within the scope of the provided contract. ' +
+        'Be precise, cite exact clauses word-for-word, and protect the freelancer\'s interests. ' +
+        'Always respond with valid JSON only — no markdown fences, no extra text.';
 
       const prompt =
         `CONTRACT:\n${contractText}\n\n` +
@@ -73,13 +63,7 @@ router.post('/', authMiddleware, async (req, res) => {
         `  "suggested_reply": "<professional, firm but polite message the freelancer can send directly to the client>"\n` +
         `}`;
 
-      const response = await model.generateContent(prompt);
-      const rawText = response.response.text().trim();
-      result = JSON.parse(rawText);
-
-      if (!['IN_SCOPE', 'OUT_SCOPE', 'AMBIGUOUS'].includes(result.verdict)) {
-        throw new Error('Invalid verdict value from AI');
-      }
+      result = await generateJson({ systemInstruction, prompt, validate: validateVerdict });
     } catch (err) {
       console.error('Gemini API / parse error:', err);
       return res.status(502).json({ error: 'AI analysis failed. Please try again.' });
